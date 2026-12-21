@@ -1,3 +1,5 @@
+/// <reference types="@figma/plugin-typings" />
+
 declare module '*.css' {
   const value: any;
   export default value;

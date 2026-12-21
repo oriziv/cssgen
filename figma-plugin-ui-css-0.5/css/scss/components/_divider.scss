@@ -1,3 +1,5 @@
+@use "../variables";
+
 .divider {
 	display: block;
 
@@ -6,5 +8,5 @@
 	margin: 8px 0 8px 0;
 	padding: 0;
 
-	background-color: $figma-silver;
+	background-color: variables.$figma-silver;
 }

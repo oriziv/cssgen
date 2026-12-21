@@ -1,3 +1,6 @@
+@use "../mixins";
+@use "../variables";
+
 .onboarding-tip {
 	display: flex;
 	align-items: top;
@@ -14,14 +17,14 @@
 	&__msg {
 		padding: 8px 0 8px 0;
 
-		color: $figma-black-8;
+		color: variables.$figma-black-8;
 
-		@include font-ui-pos('small', 'normal');
+		@include mixins.font-ui-pos('small', 'normal');
 
 		a:link, a:hover, a:active, a:visited {
 			text-decoration: none;
 
-			color: $figma-blue;
+			color: variables.$figma-blue;
 		}
 	}
 
@@ -31,7 +34,7 @@
 	}
 
 	&--light {
-		color: $figma-black-3;
+		color: variables.$figma-black-3;
 	}
 
 	&--pt5 {

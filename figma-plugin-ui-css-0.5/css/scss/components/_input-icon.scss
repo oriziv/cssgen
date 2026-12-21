@@ -1,3 +1,6 @@
+@use "../mixins";
+@use "../variables";
+
 .input-icon {
 	position: relative;
 	width: 100%;
@@ -11,7 +14,7 @@
 	}
 
 	&__input {
-		@include font-ui-pos('small', 'normal');
+		@include mixins.font-ui-pos('small', 'normal');
 
 		display: flex;
 		align-items: center;
@@ -22,33 +25,33 @@
 
 		text-indent: 32px;
 
-		color: $figma-black-8;
+		color: variables.$figma-black-8;
 		border: 1px solid transparent;
-		border-radius: $border-radius-small;
+		border-radius: variables.$border-radius-small;
 		outline: none;
-		background-color: $figma-white;
+		background-color: variables.$figma-white;
 
 		&:hover {
-			color: $figma-black-8;
-			border: 1px solid $figma-black-1;
+			color: variables.$figma-black-8;
+			border: 1px solid variables.$figma-black-1;
 		}
 
 		&:active, &:focus {
 			margin-left: -1px;
 			padding: 8px 4px 8px 0;
 
-			color: $figma-black;
-			border: 2px solid $figma-blue;
-			border-radius: $border-radius-small;
+			color: variables.$figma-black;
+			border: 2px solid variables.$figma-blue;
+			border-radius: variables.$border-radius-small;
 		}
 
 		&::selection {
-			color: $figma-black;
-			background-color: $figma-blue-3;
+			color: variables.$figma-black;
+			background-color: variables.$figma-blue-3;
 		}
 
 		&::placeholder {
-			color: $figma-black-3;
+			color: variables.$figma-black-3;
 		}
 
 		&:not(:disabled):not(:hover):placeholder-shown {
@@ -59,7 +62,7 @@
 		}
 
 		&:disabled {
-			color: $figma-black-3;
+			color: variables.$figma-black-3;
 		}
 
 		&:disabled:hover {

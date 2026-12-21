@@ -1,5 +1,7 @@
 # figma-sass-less-plugin
 
+[CSSGen on Figma Community](https://www.figma.com/community/plugin/742750636238601912/cssgen)
+
 > Generate SCSS or LESS from Figma document (Plugin)
 
 Easily generate variables and mixins from Figma styles

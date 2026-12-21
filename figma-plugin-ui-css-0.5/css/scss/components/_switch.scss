@@ -1,3 +1,6 @@
+@use "../mixins";
+@use "../variables";
+
 .switch {
 	position: relative;
 
@@ -17,7 +20,7 @@
 	}
 
 	&__label {
-		@include font-ui-pos('small', 'normal');
+		@include mixins.font-ui-pos('small', 'normal');
 	}
 
 	&__checkbox {
@@ -27,7 +30,7 @@
 		opacity: 0;
 
 		&:checked + .switch__slider {
-			background-color: $figma-black;
+			background-color: variables.$figma-black;
 		}
 
 		&:focus + .switch__slider {
@@ -50,9 +53,9 @@
 		transition: transform .2s;
 		transition: background-color 0 .2s;
 
-		border: 1px solid $figma-black;
+		border: 1px solid variables.$figma-black;
 		border-radius: 12px;
-		background-color: $figma-white;
+		background-color: variables.$figma-white;
 
 		&::before {
 			position: absolute;
@@ -67,7 +70,7 @@
 			transition: transform .2s;
 			transition: background-color 0 .2s;
 
-			border: 1px solid $figma-black;
+			border: 1px solid variables.$figma-black;
 			border-radius: 50%;
 			background-color: white;
 		}

@@ -1,3 +1,6 @@
+@use "../mixins";
+@use "../variables";
+
 .visual-bell {
 	display: flex;
 	align-items: center;
@@ -8,17 +11,17 @@
 
 	transition: all 0.3s ease-out;
 
-	border: 1px solid $figma-black-1;
-	border-radius: $border-radius-med;
-	background-color: $figma-hud;
-	box-shadow: $shadow-hud;
+	border: 1px solid variables.$figma-black-1;
+	border-radius: variables.$border-radius-med;
+	background-color: variables.$figma-hud;
+	box-shadow: variables.$shadow-hud;
 
 	&__msg {
-		@include font-ui-pos('xlarge', 'normal');
+		@include mixins.font-ui-pos('xlarge', 'normal');
 
 		display: block;
 
-		color: $figma-white;
+		color: variables.$figma-white;
 	}
 
 	&__spinner-container {
@@ -54,8 +57,8 @@
 	}
 
 	&--error {
-		border: 1px solid $figma-red;
-		background-color: $figma-red;
+		border: 1px solid variables.$figma-red;
+		background-color: variables.$figma-red;
 	}
 }
 
