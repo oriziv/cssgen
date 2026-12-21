@@ -41,6 +41,18 @@ as a development plugin; keep the `dist` folder alongside the manifest.
 Existing artifacts do not update when the source changes: rebuild locally or
 download an artifact from a CI run that includes the changes.
 
+#### Troubleshooting Figma imports
+
+CSSGen is a plugin, not a widget. In the Figma desktop app, open a design file
+and use **Plugins > Development > Import new plugin from manifest** to select
+the extracted `manifest.json`. Do not add `containsWidget` to the manifest:
+that field is for widgets.
+
+If Figma reports `Expected "manifest.containsWidget" to have type true` even
+when importing from the Plugins menu, it is applying widget validation. Capture
+the menu used and the error message when reporting the issue to
+[Figma support](https://help.figma.com/).
+
 ### Commit Style with [Commitizen](http://commitizen.github.io/cz-cli/)
 
 To commit in this repository use `git-cz` (with `commitizen` installed globally) or `npm run commit` when committing.
