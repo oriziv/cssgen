@@ -23,7 +23,7 @@ class InlineUiHtmlPlugin {
           }
 
           const script = uiAsset.source.source();
-          const html = template.replace('</body>', `<script>${script}</script>\n</body>`);
+          const html = template.replace('</body>', () => `<script>${script}</script>\n</body>`);
           compilation.emitAsset('ui.html', new compiler.webpack.sources.RawSource(html));
           compilation.deleteAsset('ui.js');
         },
@@ -84,6 +84,9 @@ module.exports = (env, argv) => ({
     filename: '[name].js',
     path: path.resolve(__dirname, 'dist'), // Compile into a folder called "dist"
   },
+
+  // Webpack's current production minifier prevents the React UI from rendering.
+  optimization: { minimize: false },
 
   performance: {
     maxAssetSize: 512 * 1024,

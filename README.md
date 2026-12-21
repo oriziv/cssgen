@@ -38,6 +38,8 @@ npm run build
 For local testing without building, download the `build-files` artifact from a
 successful CI run and extract it. In Figma, import the extracted `manifest.json`
 as a development plugin; keep the `dist` folder alongside the manifest.
+Existing artifacts do not update when the source changes: rebuild locally or
+download an artifact from a CI run that includes the changes.
 
 ### Commit Style with [Commitizen](http://commitizen.github.io/cz-cli/)
 
