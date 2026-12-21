@@ -23,7 +23,7 @@
   "scripts": {
     "start": "npx webpack --mode=development --watch",
     "dev": "npx webpack --mode=development --watch",
-    "test": "npm run typecheck",
+    "test": "npm run typecheck && node --test tests/*.test.js",
     "typecheck": "tsc --noEmit",
     "build": "npx webpack --mode=production",
     "prettier": "prettier --write ./**/*",
