@@ -35,6 +35,10 @@ Build the plugin for production:
 npm run build
 ```
 
+For local testing without building, download the `build-files` artifact from a
+successful CI run and extract it. In Figma, import the extracted `manifest.json`
+as a development plugin; keep the `dist` folder alongside the manifest.
+
 ### Commit Style with [Commitizen](http://commitizen.github.io/cz-cli/)
 
 To commit in this repository use `git-cz` (with `commitizen` installed globally) or `npm run commit` when committing.

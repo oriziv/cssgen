@@ -32,9 +32,30 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Verify plugin files
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const manifest = require("./manifest.json");
+            for (const field of ["main", "ui"]) {
+              const file = manifest[field];
+              if (typeof file !== "string") {
+                throw new Error(`Missing plugin ${field} path`);
+              }
+              const relative = path.relative("dist", file);
+              if (!relative || relative.startsWith("..") || path.isAbsolute(relative) ||
+                  !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+                throw new Error(`Missing plugin ${field} file: ${manifest[field]}`);
+              }
+            }
+          '
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: build-files
-          path: dist/
+          path: |
+            manifest.json
+            dist/
           if-no-files-found: error
