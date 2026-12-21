@@ -1,36 +1,38 @@
+@use "../variables";
+
 .icon {
 	width: 32px;
 	height: 32px;
 
 	cursor: default;
 
-	color: $figma-black;
+	color: variables.$figma-black;
 	background-repeat: no-repeat;
 	background-position: 0 0;
 
 	&--blue {
-		color: $figma-blue;
+		color: variables.$figma-blue;
 		background-position: 0 -64px;
 	}
 
 	&--black-3 {
-		color: $figma-black-3;
+		color: variables.$figma-black-3;
 		background-position: 0 -32px;
 	}
 
 	&--button {
 		border: 2px solid transparent;
-		border-radius: $border-radius-small;
+		border-radius: variables.$border-radius-small;
 		outline: none;
 		background-position: -2px -2px;
 
 		&:hover {
-			background-color: $figma-hover-fill;
+			background-color: variables.$figma-hover-fill;
 		}
 
 		&:active {
-			border: 2px solid $figma-blue;
-			background-color: $figma-hover-fill;
+			border: 2px solid variables.$figma-blue;
+			background-color: variables.$figma-hover-fill;
 		}
 
 		&:active {
@@ -46,8 +48,8 @@
 		align-items: center;
 		justify-content: center;
 
-		font-family: $font-stack;
-		font-size: $font-size-small;
+		font-family: variables.$font-stack;
+		font-size: variables.$font-size-small;
 	}
 
 	&--adjust {

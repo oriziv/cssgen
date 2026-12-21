@@ -1,3 +1,6 @@
+@use "../mixins";
+@use "../variables";
+
 .checkbox {
 	display: flex;
 	flex-direction: row;
@@ -19,7 +22,7 @@
 
 		padding-top: 4px;
 
-		@include font-ui-pos('small', 'normal');
+		@include mixins.font-ui-pos('small', 'normal');
 	}
 
 	&__box {
@@ -31,8 +34,8 @@
 		opacity: 0;
 
 		&:checked ~ .checkbox__mark {
-			border: 1px solid $figma-blue;
-			background-color: $figma-blue;
+			border: 1px solid variables.$figma-blue;
+			background-color: variables.$figma-blue;
 		}
 
 		&:checked ~ .checkbox__mark:after {
@@ -48,9 +51,9 @@
 		width: 12px;
 		height: 12px;
 
-		border: 1px solid $figma-black;
-		border-radius: $border-radius-small;
-		background-color: $figma-white;
+		border: 1px solid variables.$figma-black;
+		border-radius: variables.$border-radius-small;
+		background-color: variables.$figma-white;
 
 		&:after {
 			position: absolute;

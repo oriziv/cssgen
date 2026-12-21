@@ -1,3 +1,6 @@
+@use "../mixins";
+@use "../variables";
+
 .select-menu {
 	position: relative;
 
@@ -22,15 +25,15 @@
 
 		cursor: default;
 
-		color: $figma-black-8;
+		color: variables.$figma-black-8;
 		border: 1px solid transparent;
-		border-radius: $border-radius-small;
-		background-color: $figma-white;
+		border-radius: variables.$border-radius-small;
+		background-color: variables.$figma-white;
 
-		@include font-ui-pos('small', 'normal');
+		@include mixins.font-ui-pos('small', 'normal');
 
 		&:hover {
-			border: 1px solid $figma-black-1;
+			border: 1px solid variables.$figma-black-1;
 
 			span:after {
 				opacity: 0;
@@ -45,7 +48,7 @@
 			width: 100%;
 			padding: 5px 0 5px 7px;
 
-			border: 2px solid $figma-blue;
+			border: 2px solid variables.$figma-blue;
 			outline: none;
 
 			span:after {
@@ -62,7 +65,7 @@
 				width: 100%;
 				padding: 5px 0 5px 7px;
 
-				border: 2px solid $figma-blue;
+				border: 2px solid variables.$figma-blue;
 				outline: none;
 			}
 		}
@@ -113,9 +116,9 @@
 		margin: 0;
 		padding: 8px 0 8px 0;
 
-		border-radius: $border-radius-small;
-		background-color: $figma-hud;
-		box-shadow: $shadow-hud;
+		border-radius: variables.$border-radius-small;
+		background-color: variables.$figma-hud;
+		box-shadow: variables.$shadow-hud;
 
 		&--active {
 			display: flex;
@@ -130,9 +133,9 @@
 		height: 24px;
 		padding: 0 8px 0 4px;
 
-		color: $figma-white;
+		color: variables.$figma-white;
 
-		@include font-ui-neg('medium', 'normal');
+		@include mixins.font-ui-neg('medium', 'normal');
 
 
 		&--active &-icon {
@@ -140,7 +143,7 @@
 		}
 
 		&:hover {
-			background-color: $figma-blue;
+			background-color: variables.$figma-blue;
 		}
 	}
 
@@ -177,7 +180,7 @@
 		height: 1px;
 		margin: 8px 0 7px;
 
-		background-color: $figma-white-2;
+		background-color: variables.$figma-white-2;
 	}
 
 	&__divider-label {
@@ -188,10 +191,10 @@
 		margin-top: 8px;
 		padding: 8px 8px 0 32px;
 
-		color: $figma-white-4;
-		border-top: 1px solid $figma-white-2;
+		color: variables.$figma-white-4;
+		border-top: 1px solid variables.$figma-white-2;
 
-		@include font-ui-neg('medium', 'normal');
+		@include mixins.font-ui-neg('medium', 'normal');
 
 		&--first {
 			height: 24px;

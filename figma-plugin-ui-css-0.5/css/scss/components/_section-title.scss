@@ -1,3 +1,6 @@
+@use "../mixins";
+@use "../variables";
+
 .section-title {
 	display: flex;
 	align-items: center;
@@ -5,8 +8,8 @@
 	height: 32px;
 	padding: 8px 4px 8px 8px;
 
-	color: $figma-black-8;
-	background-color: $figma-white;
+	color: variables.$figma-black-8;
+	background-color: variables.$figma-white;
 
-	@include font-ui-pos('small', 'bold');
+	@include mixins.font-ui-pos('small', 'bold');
 }

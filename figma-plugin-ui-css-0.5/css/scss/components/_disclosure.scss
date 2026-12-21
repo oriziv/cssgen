@@ -1,3 +1,6 @@
+@use "../mixins";
+@use "../variables";
+
 .disclosure {
 	position: relative;
 
@@ -13,10 +16,10 @@
 		display: flex;
 		flex-direction: column;
 
-		border-bottom: 1px solid $figma-silver;
-		background-color: $figma-white;
+		border-bottom: 1px solid variables.$figma-silver;
+		background-color: variables.$figma-white;
 
-		@include font-ui-pos('small','normal');
+		@include mixins.font-ui-pos('small','normal');
 
 		&:last-child {
 			border-bottom: 1px solid transparent;
@@ -34,9 +37,9 @@
 
 		cursor: default;
 
-		color: $figma-black-8;
+		color: variables.$figma-black-8;
 
-		@include font-ui-pos('small','normal');
+		@include mixins.font-ui-pos('small','normal');
 
 		&:before {
 			position: absolute;
@@ -68,14 +71,14 @@
 
 		padding: 8px 8px 8px 24px;
 
-		color: $figma-black-8;
+		color: variables.$figma-black-8;
 
-		@include font-ui-pos('small','normal');
+		@include mixins.font-ui-pos('small','normal');
 	}
 
 	&--section & {
 		&__label {
-			@include font-ui-pos('small','bold');
+			@include mixins.font-ui-pos('small','bold');
 		}
 	}
 

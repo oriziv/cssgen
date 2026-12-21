@@ -1,13 +1,13 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import Prism from 'prismjs';
+import saveAs from 'file-saver';
 
 import 'prismjs/components/prism-scss.js';
 import 'prismjs/components/prism-less.js';
 import 'prismjs/components/prism-stylus.js';
 import 'prismjs/components/prism-sass.js';
 import 'prismjs/components/prism-json.js';
-import 'file-saver/dist/FileSaver.js';
 
 import { IMessageFormat } from './interfaces';
 import { COLOR_MODE, COMMAND_TYPE, NAME_FORMAT, OUTPUT_FORMAT, ROOT_FONT_SIZE } from './constants';
@@ -33,8 +33,8 @@ type State = {
 };
 
 class UI extends React.Component<OwnProps, State> {
-  codeRef?: React.RefObject<HTMLElement>;
-  textareaRef?: React.RefObject<HTMLTextAreaElement>;
+  codeRef?: React.RefObject<HTMLElement | null>;
+  textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
 
   constructor(props: OwnProps) {
     super(props);
@@ -235,7 +235,7 @@ class UI extends React.Component<OwnProps, State> {
         const file = new File([code], `styles.${Utilities.getFileFormat(this.state.outputFormat)}`, {
           type: 'text/plain;charset=utf-8'
         });
-        window.saveAs(file);      
+        saveAs(file);
     }
   };
 
@@ -315,4 +315,9 @@ class UI extends React.Component<OwnProps, State> {
   };
 }
 
-ReactDOM.render(<UI />, document.getElementById('react'));
+const rootElement = document.getElementById('react');
+if (!rootElement) {
+  throw new Error('The UI root element was not found.');
+}
+
+createRoot(rootElement).render(<UI />);

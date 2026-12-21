@@ -1,4 +1,5 @@
-@import "../figma-plugin-ui-css-0.5/css/scss/main.scss";
+@use "../figma-plugin-ui-css-0.5/css/scss/main.scss";
+@use "../figma-plugin-ui-css-0.5/css/scss/variables";
 
 body {
   padding: 0;
@@ -22,8 +23,8 @@ body {
   flex-direction: column;
   justify-content: flex-start;
   align-items: stretch;
-  padding: $small;
-  border-bottom: 1px solid $figma-silver;
+  padding: variables.$small;
+  border-bottom: 1px solid variables.$figma-silver;
 
   overflow-y: auto;
 }
@@ -41,7 +42,7 @@ body {
     width: 100%;
     height: 100%;
     margin: 0 !important;
-    padding: $medium !important;
+    padding: variables.$medium !important;
     overflow: inherit !important;
     
     background: var(--figma-color-bg) !important;
@@ -53,8 +54,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: $medium;
-  border-top: 1px solid $figma-silver;
+  padding: variables.$medium;
+  border-top: 1px solid variables.$figma-silver;
   &__buttons {
     button:first-child {
       margin-right: 10px;
@@ -69,7 +70,7 @@ body {
     width: 50% !important;
   }
   .__select {
-    margin-right: $medium;
+    margin-right: variables.$medium;
   }
 }
 
