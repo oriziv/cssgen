@@ -9,6 +9,8 @@ import { collectScopedStyleIds } from './scope';
 import { formatDtcg } from './dtcg';
 import { collectStyleWarnings, collectVariableWarnings } from './diagnostics';
 import { collectSelectedLayouts, formatLayouts } from './layouts';
+import { formatCssVariables } from './cssVariables';
+import { Utilities } from './utilities';
 
 // Display UI
 figma.showUI(__html__, {
@@ -94,6 +96,17 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
         generatedCode += formatTextStyleCode(message, textStyles);
         generatedCode += formatEffectStylesCode(message, effectStyles);
         generatedCode += formatGridStylesCode(message, gridStyles);
+        if (message.includeVariables) {
+          const result = formatCssVariables(message, await exportVariableCollections(), figma.root.documentColorProfile);
+          if (message.format === OUTPUT_FORMAT.CSS) {
+            const paintNames = new Set(paints.map(style => `--${Utilities.formatVariable(`${message.usePrefix ? 'color-' : ''}${style.name}`, message.nameFormat)}`));
+            const collision = result.names.find(name => paintNames.has(name));
+            if (collision) throw new Error(`Figma variable ${collision} collides with a paint style.`);
+          }
+          generatedCode += result.code;
+          warnings.push(...result.warnings);
+          variableCount = result.count;
+        }
         const layoutOutput = formatLayouts(message, layouts);
         generatedCode += layoutOutput.code;
         warnings.push(...layoutOutput.warnings);

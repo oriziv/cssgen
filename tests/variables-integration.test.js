@@ -252,4 +252,39 @@ test('exports variables and grids, and filters styles by page or selection', asy
     await callbacks.shift()();
     assert.doesNotThrow(() => sass.compileString(messages.at(-1).code, { syntax }));
   }
+
+  const cssVariables = [
+    { ...variable, id: 'color', name: 'brand', resolvedType: 'COLOR',
+      valuesByMode: { light: { r: 0.1, g: 0.2, b: 0.3, a: 0.4 }, dark: { r: 0.7, g: 0.8, b: 0.9, a: 1 } } },
+    { ...variable, id: 'semantic', name: 'primary', resolvedType: 'COLOR',
+      valuesByMode: { default: { type: 'VARIABLE_ALIAS', id: 'color' } } },
+    { ...variable, id: 'string', name: 'font', resolvedType: 'STRING',
+      valuesByMode: { default: 'Example "Font"\nNext' } },
+    { ...variable, id: 'number', name: 'spacing', resolvedType: 'FLOAT', valuesByMode: { default: 8 } },
+    { ...variable, id: 'missing', name: 'missing', resolvedType: 'FLOAT',
+      valuesByMode: { default: { type: 'VARIABLE_ALIAS', id: 'remote' } } },
+  ];
+  figma.variables.getLocalVariableCollectionsAsync = async () => [
+    { id: 'palette', name: 'Palette', defaultModeId: 'light', isExtension: false,
+      modes: [{ modeId: 'light', name: 'Light' }, { modeId: 'dark', name: 'Dark' }], variableIds: ['color'] },
+    { id: 'semantic-collection', name: 'Semantic', defaultModeId: 'default', isExtension: false,
+      modes: [{ modeId: 'default', name: 'Default' }], variableIds: ['semantic', 'string', 'number', 'missing'] },
+  ];
+  figma.variables.getVariableByIdAsync = async id => cssVariables.find(item => item.id === id);
+  figma.ui.onmessage({ ...options, includeVariables: true });
+  await callbacks.shift()();
+  const cssTokens = messages.at(-1);
+  assert.equal(cssTokens.count, 4);
+  assert.match(cssTokens.code, /--figma-palette-brand: color\(display-p3 0\.1 0\.2 0\.3 \/ 0\.4\);/);
+  assert.match(cssTokens.code, /:root\[data-figma-palette-mode="dark"\]/);
+  assert.match(cssTokens.code, /--figma-semantic-primary: var\(--figma-palette-brand\);/);
+  assert.match(cssTokens.code, /--figma-semantic-font: "Example \\"Font\\"\\a Next";/);
+  assert.match(cssTokens.warnings.join('\n'), /unresolved, cyclic, or incompatible alias/);
+
+  for (const [format, syntax] of [['SCSS', 'scss'], ['SASS', 'indented']]) {
+    figma.ui.onmessage({ ...options, format, includeVariables: true });
+    await callbacks.shift()();
+    const compiled = sass.compileString(messages.at(-1).code, { syntax }).css;
+    assert.match(compiled, /--figma-semantic-primary: var\(--figma-palette-brand\);/);
+  }
 });

@@ -34,6 +34,7 @@ type State = {
   warnings: string[];
   embedImages: boolean;
   includeLayouts: boolean;
+  includeVariables: boolean;
 };
 
 class UI extends React.Component<OwnProps, State> {
@@ -53,7 +54,8 @@ class UI extends React.Component<OwnProps, State> {
       scope: EXPORT_SCOPE.ALL,
       warnings: [],
       embedImages: false,
-      includeLayouts: false
+      includeLayouts: false,
+      includeVariables: false
     };
     this.textareaRef = React.createRef();
     this.codeRef = React.createRef();
@@ -187,6 +189,12 @@ class UI extends React.Component<OwnProps, State> {
               checked={this.state.includeLayouts}
               onChange={event => this.setState({ includeLayouts: event.target.checked })} />
           </div>
+          <div className={styles.inputWrapper}>
+            <label className={styles.label} htmlFor="includeVariables" title="Include local variables as CSS custom properties with root-level modes">Export variables as CSS</label>
+            <input type="checkbox" className={styles.autoWidth} id="includeVariables"
+              checked={this.state.includeVariables}
+              onChange={event => this.setState({ includeVariables: event.target.checked })} />
+          </div>
         </div>
 
         <div className={styles.output}>
@@ -300,7 +308,8 @@ class UI extends React.Component<OwnProps, State> {
       addComments: this.state.addComments,
       scope: this.state.scope,
       embedImages: this.state.embedImages,
-      includeLayouts: this.state.includeLayouts
+      includeLayouts: this.state.includeLayouts,
+      includeVariables: this.state.includeVariables
     });
   };
 
@@ -316,7 +325,8 @@ class UI extends React.Component<OwnProps, State> {
       addComments: this.state.addComments,
       scope: this.state.scope,
       embedImages: this.state.embedImages,
-      includeLayouts: this.state.includeLayouts
+      includeLayouts: this.state.includeLayouts,
+      includeVariables: this.state.includeVariables
      });
     if (!this.codeRef) {
       return;
@@ -337,7 +347,8 @@ class UI extends React.Component<OwnProps, State> {
       addComments: this.state.addComments,
       scope: this.state.scope,
       embedImages: this.state.embedImages,
-      includeLayouts: this.state.includeLayouts
+      includeLayouts: this.state.includeLayouts,
+      includeVariables: this.state.includeVariables
     });
 
     if (!(this.textareaRef && this.textareaRef.current)) {
