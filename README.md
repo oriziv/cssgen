@@ -36,6 +36,12 @@ column overlays. Square overlays, hidden grids, and automatic stretched tracks
 cannot be converted directly and are noted in output comments. Figma layout
 grids are visual guides, not CSS layouts, so review the generated rules.
 
+Regular JSON also includes source paint layers, text properties, effects,
+variable bindings, and available local custom animation styles under
+`figmaStyles`, even where CSS conversion is incomplete. Custom animation
+styles are excluded when filtering by page or selection. Image paints retain
+their asset hashes; enable image embedding for the converted image data URL.
+
 The **Style scope** option can restrict local styles to those used by the
 current page or selected layers and their descendants, including mixed text
 styles. Library styles are not exported. JSON variable collections remain

@@ -35,20 +35,20 @@ export function collectStyleWarnings(
       continue;
     }
     if (visible.length > 1) {
-      warnings.push(`Paint style "${style.name}" has multiple visible paints; only the top paint is exported.`);
+      warnings.push(`Paint style "${style.name}" has multiple visible paints; only the top paint is converted.`);
     }
     const paint = visible[visible.length - 1];
     if (paint.type === 'IMAGE') {
       if (options.embedImages) {
         warnings.push(`Image style "${style.name}" exports only its asset; crop, scale, filters, opacity, and blending are not reproduced.`);
       } else {
-        warnings.push(`Paint style "${style.name}" uses IMAGE paint and is omitted; enable Embed image fills to include its asset.`);
+        warnings.push(`Paint style "${style.name}" uses IMAGE paint and is omitted from converted output; enable Embed image fills to include its asset.`);
       }
       continue;
     }
     if (paint.type !== 'SOLID' && paint.type !== 'GRADIENT_LINEAR'
       && paint.type !== 'GRADIENT_RADIAL' && paint.type !== 'GRADIENT_ANGULAR') {
-      warnings.push(`Paint style "${style.name}" uses unsupported ${paint.type} paint and is omitted.`);
+      warnings.push(`Paint style "${style.name}" uses unsupported ${paint.type} paint and is omitted from converted output.`);
       continue;
     }
     if (paint.type !== 'SOLID') {

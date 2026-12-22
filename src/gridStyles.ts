@@ -11,6 +11,7 @@ export function gridStylesToJson(styles: GridStyle[]) {
     id: style.id,
     name: style.name,
     description: style.description,
+    boundVariables: style.boundVariables,
     layoutGrids: style.layoutGrids.map(grid => (
       grid.pattern !== 'GRID' && grid.count === Infinity ? { ...grid, count: 'AUTO' } : grid
     ))
