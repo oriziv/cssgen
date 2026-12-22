@@ -32,6 +32,7 @@ type State = {
   addComments: boolean;
   scope: EXPORT_SCOPE;
   warnings: string[];
+  embedImages: boolean;
 };
 
 class UI extends React.Component<OwnProps, State> {
@@ -49,7 +50,8 @@ class UI extends React.Component<OwnProps, State> {
       usePrefix: true,
       addComments: false,
       scope: EXPORT_SCOPE.ALL,
-      warnings: []
+      warnings: [],
+      embedImages: false
     };
     this.textareaRef = React.createRef();
     this.codeRef = React.createRef();
@@ -171,6 +173,12 @@ class UI extends React.Component<OwnProps, State> {
               }}/>
 
           </div>          
+          <div className={styles.inputWrapper}>
+            <label className={styles.label} htmlFor="embedImages" title="Embed supported image assets as data URLs; Figma image appearance is not fully represented">Embed image fills</label>
+            <input type="checkbox" className={styles.autoWidth} id="embedImages"
+              checked={this.state.embedImages}
+              onChange={event => this.setState({ embedImages: event.target.checked })} />
+          </div>
         </div>
 
         <div className={styles.output}>
@@ -282,7 +290,8 @@ class UI extends React.Component<OwnProps, State> {
       rootFontSize: this.state.rootFontSize,
       usePrefix: this.state.usePrefix,
       addComments: this.state.addComments,
-      scope: this.state.scope
+      scope: this.state.scope,
+      embedImages: this.state.embedImages
     });
   };
 
@@ -296,7 +305,8 @@ class UI extends React.Component<OwnProps, State> {
       useRem: this.state.useRem, 
       rootFontSize: this.state.rootFontSize,
       addComments: this.state.addComments,
-      scope: this.state.scope
+      scope: this.state.scope,
+      embedImages: this.state.embedImages
      });
     if (!this.codeRef) {
       return;
@@ -315,7 +325,8 @@ class UI extends React.Component<OwnProps, State> {
       useRem: this.state.useRem,
       rootFontSize: this.state.rootFontSize,
       addComments: this.state.addComments,
-      scope: this.state.scope
+      scope: this.state.scope,
+      embedImages: this.state.embedImages
     });
 
     if (!(this.textareaRef && this.textareaRef.current)) {

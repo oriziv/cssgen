@@ -45,6 +45,13 @@ conversions, duplicate formatted style names, and unavailable variable aliases.
 Review warnings before using the generated output; they are not an exhaustive
 validation of every Figma feature.
 
+Enable **Embed image fills** to export the top visible image in a paint style
+as an inline PNG, JPEG, GIF, or WebP data URL. The image bytes become part of
+the generated output, which can substantially increase its size. Figma image
+crop, scaling, filters, opacity, and blending are not reproduced; the plugin
+warns about this limitation. Missing or unsupported assets stop the export
+with an error.
+
 ## Contributing
 
 ### Setup
