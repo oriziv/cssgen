@@ -20,6 +20,7 @@ export interface IMessageFormat extends Partial<MessageEvent> {
   count?: number; // number of styles (colors, text styles, etc) found by the plugin
   code?: any;
   error?: string;
+  warnings?: string[];
   scope?: EXPORT_SCOPE;
   addComments: boolean;
 }
