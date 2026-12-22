@@ -17,7 +17,17 @@ JSON output also includes local Figma variable collections, their modes, values,
 aliases (by variable ID), descriptions, scopes, and web/native code syntax.
 Extended collections include inherited variable values for their modes. Aliases
 to library variables retain their IDs but are not resolved or included in the
-export. Variables are not yet exported to CSS or preprocessor formats.
+export.
+
+Enable **Export variables as CSS** to add local color, number, string, and
+boolean variables as CSS custom properties in CSS and preprocessor output.
+The default mode is defined on `:root`; other modes are selected on the root
+element with `data-figma-<collection>-mode="<mode>"`. Names use kebab case
+and a `--figma-` prefix. Aliases work between exported local variables.
+Extended collections, composed colors, unresolved aliases, and other variable
+types are not exported as CSS and generate warnings. Modes must be set on the
+root element; nested theme scopes are not supported. Variable export remains
+file-wide regardless of style scope.
 
 Grid styles are included in JSON with their Figma layout-grid properties; an
 automatic track count is represented as `"AUTO"`. CSS and preprocessor output
