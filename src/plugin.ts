@@ -7,6 +7,7 @@ import { exportVariableCollections } from './variables';
 import { formatGridStylesCode, generateGridStyles, gridStylesToJson } from './gridStyles';
 import { collectScopedStyleIds } from './scope';
 import { formatDtcg } from './dtcg';
+import { collectStyleWarnings, collectVariableWarnings } from './diagnostics';
 
 // Display UI
 figma.showUI(__html__, {
@@ -42,12 +43,22 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
         return;
       }
       const styleIds = await collectScopedStyleIds(message.scope);
-      const [paintStyles, effectStyles, textStyles, gridStyles] = await Promise.all([
-        generatePaintsStyles(message, styleIds),
-        generateEffectStyles(message, styleIds),
-        generateTextStyles(message, styleIds),
+      const [rawPaints, rawEffects, rawTexts, gridStyles] = await Promise.all([
+        figma.getLocalPaintStylesAsync(),
+        figma.getLocalEffectStylesAsync(),
+        figma.getLocalTextStylesAsync(),
         generateGridStyles(styleIds)
       ]);
+      const scoped = <T extends { id: string }>(styles: T[]) => styleIds ? styles.filter(style => styleIds.has(style.id)) : styles;
+      const paints = scoped(rawPaints);
+      const effects = scoped(rawEffects);
+      const texts = scoped(rawTexts);
+      const [paintStyles, effectStyles, textStyles] = await Promise.all([
+        generatePaintsStyles(message, undefined, paints),
+        generateEffectStyles(message, undefined, effects),
+        generateTextStyles(message, undefined, texts)
+      ]);
+      const warnings = collectStyleWarnings(message, paints, texts, effects, gridStyles);
       let generatedCode = '';
       let variableCount = 0;
 
@@ -56,6 +67,7 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
         const textStylesJson = JSON.parse(formatTextStyleCode(message, textStyles));
         const effectStylesJson = JSON.parse(formatEffectStylesCode(message, effectStyles));
         const variableCollections = await exportVariableCollections();
+        warnings.push(...collectVariableWarnings(variableCollections));
         variableCount = variableCollections.reduce((total, collection) => total + collection.variables.length, 0);
         const combinedJson = {
           variables: {
@@ -85,7 +97,7 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
         + textStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
         + variableCount
         + gridStyles.length;
-      figma.ui.postMessage({ code: generatedCode, count: count, command: command });
+      figma.ui.postMessage({ code: generatedCode, count: count, command: command, warnings });
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       figma.ui.postMessage({ command: COMMAND_TYPE.ERROR, error: errorMessage });

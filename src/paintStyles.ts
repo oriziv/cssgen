@@ -3,9 +3,9 @@ import { IMessageFormat, IOutputStyle } from "./interfaces";
 import { Utilities } from "./utilities";
 
 
-export async function generatePaintsStyles(pluginOptions: IMessageFormat, styleIds?: ReadonlySet<string>): Promise<IOutputStyle[]> {
+export async function generatePaintsStyles(pluginOptions: IMessageFormat, styleIds?: ReadonlySet<string>, source?: PaintStyle[]): Promise<IOutputStyle[]> {
     let output: IOutputStyle[] = [{ styles: {} }];
-    const paintStyles = await figma.getLocalPaintStylesAsync();
+    const paintStyles = source || await figma.getLocalPaintStylesAsync();
     paintStyles.forEach((style: PaintStyle) => {
         if (styleIds && !styleIds.has(style.id)) return;
         let styleOutput: IOutputStyle = { styles: {} };
@@ -14,7 +14,7 @@ export async function generatePaintsStyles(pluginOptions: IMessageFormat, styleI
             return;
         }
 
-        const visiblePaints = style.paints.filter(p => p.visible).reverse();
+        const visiblePaints = style.paints.filter(p => p.visible !== false).reverse();
         if (!visiblePaints.length) {
             return;
         }

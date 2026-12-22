@@ -40,6 +40,11 @@ Style scope does not filter variables, and Figma styles are not included in
 DTCG output. The regular JSON format retains additional Figma-specific data.
 Legacy document colors are interpreted as sRGB and flagged in a warning.
 
+Export warnings flag known lossy or unsupported paints, effects, grid
+conversions, duplicate formatted style names, and unavailable variable aliases.
+Review warnings before using the generated output; they are not an exhaustive
+validation of every Figma feature.
+
 ## Contributing
 
 ### Setup

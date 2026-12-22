@@ -3,9 +3,9 @@ import { fontWeights } from "./fontWeights";
 import { IMessageFormat, IOutputStyle } from "./interfaces";
 import { formatNumericValue, Utilities } from "./utilities";
 
-export async function generateTextStyles(pluginOptions: IMessageFormat, styleIds?: ReadonlySet<string>): Promise<IOutputStyle[]> {
+export async function generateTextStyles(pluginOptions: IMessageFormat, styleIds?: ReadonlySet<string>, source?: TextStyle[]): Promise<IOutputStyle[]> {
     let output: IOutputStyle[] = [{ styles: {} }];
-    const tStyles = await figma.getLocalTextStylesAsync();
+    const tStyles = source || await figma.getLocalTextStylesAsync();
     tStyles.forEach((style: TextStyle) => {
         if (styleIds && !styleIds.has(style.id)) return;
         // console.log(style, style.name);
