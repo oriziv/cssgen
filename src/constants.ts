@@ -4,7 +4,8 @@ export enum OUTPUT_FORMAT {
   CSS = 'CSS',
   STYLUS = 'STYLUS',
   SASS = 'SASS',
-  JSON = 'JSON'
+  JSON = 'JSON',
+  DTCG = 'DTCG JSON'
 }
 
 export enum EXPORT_SCOPE {

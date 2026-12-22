@@ -29,6 +29,7 @@ test('exports variables and grids, and filters styles by page or selection', asy
   };
   const figma = {
     showUI() {},
+    root: { documentColorProfile: 'DISPLAY_P3' },
     ui: { postMessage: message => messages.push(message) },
     getLocalPaintStylesAsync: async () => [],
     getLocalEffectStylesAsync: async () => [],
@@ -114,4 +115,39 @@ test('exports variables and grids, and filters styles by page or selection', asy
   await callbacks.shift()();
   assert.equal(messages[11].command, 'ERROR');
   assert.match(messages[11].error, /Select at least one layer/);
+
+  const variables = [
+    { ...variable, id: 'v1', name: 'spacing/small', valuesByMode: { mode1: 8, mode2: 12 } },
+    { ...variable, id: 'v2', name: 'brand', resolvedType: 'COLOR',
+      valuesByMode: { mode1: { r: 0.1, g: 0.2, b: 0.3, a: 0.4 } } },
+    { ...variable, id: 'v3', name: 'primary', resolvedType: 'COLOR',
+      valuesByMode: { mode1: { type: 'VARIABLE_ALIAS', id: 'v2' } } },
+    { ...variable, id: 'v4', name: 'enabled', resolvedType: 'BOOLEAN', valuesByMode: { mode1: true } },
+    { ...variable, id: 'v5', name: 'missing', valuesByMode: { mode1: { type: 'VARIABLE_ALIAS', id: 'remote' } } },
+    { ...variable, id: 'v6', name: 'cycle', valuesByMode: { mode1: { type: 'VARIABLE_ALIAS', id: 'v6' } } },
+  ];
+  figma.variables.getLocalVariableCollectionsAsync = async () => [{
+    id: 'collection1', name: 'Tokens', defaultModeId: 'mode1',
+    modes: [{ modeId: 'mode1', name: 'Light' }, { modeId: 'mode2', name: 'Dark' }],
+    isExtension: false, variableIds: variables.map(item => item.id),
+  }];
+  figma.variables.getVariableByIdAsync = async id => variables.find(item => item.id === id);
+  figma.ui.onmessage({ command: 'GENERATE_CODE', format: 'DTCG JSON' });
+  await callbacks.shift()();
+  const dtcg = JSON.parse(messages[13].code);
+  assert.equal(messages[13].count, 3);
+  assert.equal(dtcg.tokens['spacing-small'].$type, 'number');
+  assert.equal(dtcg.tokens['spacing-small'].$value, 8);
+  assert.equal(dtcg.tokens['spacing-small'].$extensions['com.github.oriziv.cssgen'].valuesByMode.mode2, 12);
+  assert.deepEqual(dtcg.tokens.brand.$value, { colorSpace: 'display-p3', components: [0.1, 0.2, 0.3], alpha: 0.4 });
+  assert.equal(dtcg.tokens.primary.$value, '{tokens.brand}');
+  assert.equal(messages[13].warnings.length, 3);
+  assert.match(messages[13].warnings.join('\n'), /unsupported DTCG type BOOLEAN/);
+  assert.match(messages[13].warnings.join('\n'), /unresolved, cyclic, or incompatible alias/);
+
+  variables.push({ ...variable, id: 'v7', name: 'spacing-small', valuesByMode: { mode1: 4 } });
+  figma.ui.onmessage({ command: 'GENERATE_CODE', format: 'DTCG JSON' });
+  await callbacks.shift()();
+  assert.equal(messages[15].command, 'ERROR');
+  assert.match(messages[15].error, /collides after formatting/);
 });

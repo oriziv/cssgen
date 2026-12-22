@@ -31,6 +31,7 @@ type State = {
   usePrefix: boolean;
   addComments: boolean;
   scope: EXPORT_SCOPE;
+  warnings: string[];
 };
 
 class UI extends React.Component<OwnProps, State> {
@@ -47,7 +48,8 @@ class UI extends React.Component<OwnProps, State> {
       useRem: false,
       usePrefix: true,
       addComments: false,
-      scope: EXPORT_SCOPE.ALL
+      scope: EXPORT_SCOPE.ALL,
+      warnings: []
     };
     this.textareaRef = React.createRef();
     this.codeRef = React.createRef();
@@ -172,6 +174,12 @@ class UI extends React.Component<OwnProps, State> {
         </div>
 
         <div className={styles.output}>
+          {this.state.warnings.length > 0 && (
+            <div className={styles.warnings} role="status">
+              <strong>Export warnings</strong>
+              <ul>{this.state.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
+            </div>
+          )}
           {/* Hidden textarea to output the generated code */}
           <textarea
             className={styles.textarea}
@@ -220,6 +228,7 @@ class UI extends React.Component<OwnProps, State> {
 
     if (data.pluginMessage.command === COMMAND_TYPE.CLEAN && this.codeRef && this.codeRef.current) {
       this.codeRef.current.innerHTML = '';
+      this.setState({ warnings: [] });
       if (this.textareaRef && this.textareaRef.current) {
         this.textareaRef.current.value = '';
       }
@@ -231,6 +240,7 @@ class UI extends React.Component<OwnProps, State> {
       return;
     }
 
+    this.setState({ warnings: data.pluginMessage.warnings || [] });
     if ((!code || data.pluginMessage.count === 0) && this.codeRef && this.codeRef.current) {
       this.codeRef.current.innerHTML = '<div style="text-align:center">No matching local styles or variables were found.<br>Learn <a href="https://cutt.ly/css-gen-styles" target="_blank">here</a> how to add your first styles<div>';
       return;
@@ -242,7 +252,7 @@ class UI extends React.Component<OwnProps, State> {
     }
 
     // Render generated code
-    const language = this.state.outputFormat.toLowerCase();
+    const language = this.state.outputFormat === OUTPUT_FORMAT.DTCG ? 'json' : this.state.outputFormat.toLowerCase();
     const prismLanguage = Prism.languages[language] || Prism.languages.markup;
 
     const html = Prism.highlight(

@@ -31,6 +31,15 @@ current page or selected layers and their descendants, including mixed text
 styles. Library styles are not exported. JSON variable collections remain
 file-wide regardless of the selected style scope.
 
+**DTCG JSON** exports local, non-extended Figma COLOR and FLOAT variables in
+the Design Tokens Community Group 2025.10 format. Values and aliases use each
+collection's default mode; other modes are retained as Figma-specific
+`$extensions`, not applied automatically by DTCG consumers. Unsupported types,
+extended collections, and unresolved aliases are reported in the plugin.
+Style scope does not filter variables, and Figma styles are not included in
+DTCG output. The regular JSON format retains additional Figma-specific data.
+Legacy document colors are interpreted as sRGB and flagged in a warning.
+
 ## Contributing
 
 ### Setup

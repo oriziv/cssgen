@@ -6,6 +6,7 @@ import { formatPaintStylesCode, generatePaintsStyles } from './paintStyles';
 import { exportVariableCollections } from './variables';
 import { formatGridStylesCode, generateGridStyles, gridStylesToJson } from './gridStyles';
 import { collectScopedStyleIds } from './scope';
+import { formatDtcg } from './dtcg';
 
 // Display UI
 figma.showUI(__html__, {
@@ -35,6 +36,11 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
   // Let the UI clear the previous result before generating the next one.
   setTimeout(async () => {
     try {
+      if (message.format === OUTPUT_FORMAT.DTCG) {
+        const result = formatDtcg(await exportVariableCollections(), figma.root.documentColorProfile);
+        figma.ui.postMessage({ ...result, command });
+        return;
+      }
       const styleIds = await collectScopedStyleIds(message.scope);
       const [paintStyles, effectStyles, textStyles, gridStyles] = await Promise.all([
         generatePaintsStyles(message, styleIds),

@@ -107,6 +107,7 @@ export namespace Utilities {
       case OUTPUT_FORMAT.CSS:
         return 'css';
       case OUTPUT_FORMAT.JSON:
+      case OUTPUT_FORMAT.DTCG:
         return 'json';
     }
   }

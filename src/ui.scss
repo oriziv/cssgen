@@ -31,6 +31,7 @@ body {
 
 .__output {
   overflow-x: hidden;
+  overflow-y: auto;
   //overflow-y: scroll;
 
   height: 100% !important;
@@ -48,6 +49,13 @@ body {
     background: var(--figma-color-bg) !important;
     user-select: text;
   }
+}
+
+.__warnings {
+  padding: variables.$medium;
+  color: var(--figma-color-text);
+  background: var(--figma-color-bg-warning);
+  user-select: text;
 }
 
 .__toolbar-bottom {
