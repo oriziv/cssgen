@@ -1,5 +1,5 @@
 import { IMessageFormat } from './interfaces';
-import { COMMAND_TYPE, OUTPUT_FORMAT } from './constants';
+import { COMMAND_TYPE, EXPORT_SCOPE, OUTPUT_FORMAT } from './constants';
 import { formatTextStyleCode, generateTextStyles } from './textStyles';
 import { formatEffectStylesCode, generateEffectStyles } from './effectStyles';
 import { formatPaintStylesCode, generatePaintsStyles } from './paintStyles';
@@ -11,6 +11,7 @@ import { collectStyleWarnings, collectVariableWarnings } from './diagnostics';
 import { collectSelectedLayouts, formatLayouts } from './layouts';
 import { formatCssVariables } from './cssVariables';
 import { Utilities } from './utilities';
+import { styleSource } from './styleSource';
 
 // Display UI
 figma.showUI(__html__, {
@@ -66,6 +67,7 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
       const warnings = collectStyleWarnings(message, paints, texts, effects, gridStyles);
       let generatedCode = '';
       let variableCount = 0;
+      let animationCount = 0;
 
       if (message.format === OUTPUT_FORMAT.JSON) {
         const paintStylesJson = JSON.parse(formatPaintStylesCode(message, paintStyles));
@@ -74,6 +76,15 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
         const variableCollections = await exportVariableCollections();
         warnings.push(...collectVariableWarnings(variableCollections));
         variableCount = variableCollections.reduce((total, collection) => total + collection.variables.length, 0);
+        let animations: CustomAnimationStyle[] = [];
+        if (message.scope && message.scope !== EXPORT_SCOPE.ALL) {
+          warnings.push('Custom animation styles are excluded when filtering styles by page or selection.');
+        } else if (typeof figma.getLocalCustomAnimationStylesAsync === 'function') {
+          animations = await figma.getLocalCustomAnimationStylesAsync();
+        } else {
+          warnings.push('This Figma version does not expose custom animation styles.');
+        }
+        animationCount = animations.length;
         const combinedJson = {
           variables: {
             ...paintStylesJson.variables,
@@ -87,6 +98,7 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
           },
           figmaVariableCollections: variableCollections,
           gridStyles: gridStylesToJson(gridStyles),
+          figmaStyles: styleSource(paints, texts, effects, animations),
           ...(message.includeLayouts ? { autoLayouts: layouts } : {})
         };
 
@@ -112,12 +124,16 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
         warnings.push(...layoutOutput.warnings);
       }
 
-      const count = paintStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
-        + effectStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
-        + textStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
+      const styleCount = message.format === OUTPUT_FORMAT.JSON
+        ? paints.length + effects.length + texts.length
+        : paintStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
+          + effectStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
+          + textStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0);
+      const count = styleCount
         + variableCount
         + gridStyles.length
-        + layouts.length;
+        + layouts.length
+        + animationCount;
       figma.ui.postMessage({ code: generatedCode, count: count, command: command, warnings });
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);

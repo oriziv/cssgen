@@ -36,6 +36,7 @@ test('exports variables and grids, and filters styles by page or selection', asy
     getLocalEffectStylesAsync: async () => [],
     getLocalTextStylesAsync: async () => [],
     getLocalGridStylesAsync: async () => [],
+    getLocalCustomAnimationStylesAsync: async () => [],
     variables: {
       getLocalVariableCollectionsAsync: async () => [{
         id: 'collection1', name: 'Spacing', defaultModeId: 'mode1',
@@ -287,4 +288,33 @@ test('exports variables and grids, and filters styles by page or selection', asy
     const compiled = sass.compileString(messages.at(-1).code, { syntax }).css;
     assert.match(compiled, /--figma-semantic-primary: var\(--figma-palette-brand\);/);
   }
+
+  figma.variables.getLocalVariableCollectionsAsync = async () => [];
+  figma.getLocalPaintStylesAsync = async () => [{
+    id: 'paint-source', name: 'Image', type: 'PAINT',
+    paints: [{ type: 'IMAGE', imageHash: 'hash', scaleMode: 'CROP', opacity: 0.4 }],
+  }];
+  figma.getLocalTextStylesAsync = async () => [{
+    id: 'text-source', name: 'Body', type: 'TEXT', fontSize: 16,
+    fontName: { family: 'Example', style: 'Regular', variationSettings: { wght: 500 } },
+    paragraphSpacing: 12, boundVariables: { fontSize: { type: 'VARIABLE_ALIAS', id: 'size' } },
+  }];
+  figma.getLocalEffectStylesAsync = async () => [{
+    id: 'effect-source', name: 'Texture', type: 'EFFECT',
+    effects: [{ type: 'NOISE', visible: true, density: 0.5 }],
+  }];
+  figma.getLocalCustomAnimationStylesAsync = async () => [{
+    id: 'anim-source', name: 'Motion', type: 'CUSTOM_ANIMATION',
+    animationEntries: [{ id: 'entry', styleId: 'opacity', type: 'FIGMA', name: 'Fade', duration: 0.3, props: { from: 0 } }],
+  }];
+  figma.ui.onmessage({ ...options, format: 'JSON' });
+  await callbacks.shift()();
+  const sourceResult = messages.at(-1);
+  const source = JSON.parse(sourceResult.code).figmaStyles;
+  assert.equal(sourceResult.count, 4);
+  assert.equal(source.paints[0].paints[0].scaleMode, 'CROP');
+  assert.equal(source.texts[0].paragraphSpacing, 12);
+  assert.equal(source.texts[0].boundVariables.fontSize.id, 'size');
+  assert.equal(source.effects[0].effects[0].type, 'NOISE');
+  assert.equal(source.animations[0].animationEntries[0].duration, 0.3);
 });
