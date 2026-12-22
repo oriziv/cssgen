@@ -19,5 +19,6 @@ export interface IMessageFormat extends Partial<MessageEvent> {
   nameFormat: NAME_FORMAT;
   count?: number; // number of styles (colors, text styles, etc) found by the plugin
   code?: any;
+  error?: string;
   addComments: boolean;
 }

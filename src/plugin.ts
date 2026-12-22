@@ -1,17 +1,9 @@
-import { IMessageFormat, IOutputStyle } from './interfaces';
+import { IMessageFormat } from './interfaces';
 import { COMMAND_TYPE, OUTPUT_FORMAT } from './constants';
 import { formatTextStyleCode, generateTextStyles } from './textStyles';
 import { formatEffectStylesCode, generateEffectStyles } from './effectStyles';
 import { formatPaintStylesCode, generatePaintsStyles } from './paintStyles';
-
-// Init
-let count = 0;
-let paintStyles: IOutputStyle[] = [];
-let textStyles: IOutputStyle[] = [];
-let gridStyles: IOutputStyle[] = [];
-let effectStyles: IOutputStyle[] = [];
-let currentGeneratedCode: string = '';
-let pluginOptions: IMessageFormat;
+import { exportVariableCollections } from './variables';
 
 // Display UI
 figma.showUI(__html__, {
@@ -35,61 +27,55 @@ figma.ui.onmessage = (message: IMessageFormat) => {
 };
 
 
-// Iterate over the figma tree and fetch the styles.
-// Current support is text styles and color styles
 function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_CODE) {
   figma.ui.postMessage({ command: COMMAND_TYPE.CLEAN });
-  currentGeneratedCode = '';
-  let generatedCode = '';
-  paintStyles.length = 0;
-  effectStyles.length = 0;
-  textStyles.length = 0;
-  pluginOptions = message;
 
-  // Release the ui thread to paint and exec traverse.
+  // Let the UI clear the previous result before generating the next one.
   setTimeout(async () => {
+    try {
+      const [paintStyles, effectStyles, textStyles] = await Promise.all([
+        generatePaintsStyles(message),
+        generateEffectStyles(message),
+        generateTextStyles(message)
+      ]);
+      let generatedCode = '';
+      let variableCount = 0;
 
-    // Get all local styles by types
-    await getLocalStyles();
+      if (message.format === OUTPUT_FORMAT.JSON) {
+        const paintStylesJson = JSON.parse(formatPaintStylesCode(message, paintStyles));
+        const textStylesJson = JSON.parse(formatTextStyleCode(message, textStyles));
+        const effectStylesJson = JSON.parse(formatEffectStylesCode(message, effectStyles));
+        const variableCollections = await exportVariableCollections();
+        variableCount = variableCollections.reduce((total, collection) => total + collection.variables.length, 0);
+        const combinedJson = {
+          variables: {
+            ...paintStylesJson.variables,
+          },
+          textStyles: {
+            ...textStylesJson.textStyles,
+            ...effectStylesJson.textStyles
+          },
+          effectStyles: {
+            ...effectStylesJson.effects
+          },
+          figmaVariableCollections: variableCollections
+        };
 
-    // Generate code
-    if (pluginOptions.format === OUTPUT_FORMAT.JSON) {
-      const paintStylesJson = JSON.parse(formatPaintStylesCode(pluginOptions, paintStyles));
-      const textStylesJson = JSON.parse(formatTextStyleCode(pluginOptions, textStyles));
-      const effectStylesJson = JSON.parse(formatEffectStylesCode(pluginOptions, effectStyles));
+        generatedCode = JSON.stringify(combinedJson, null, 2);
+      } else {
+        generatedCode += formatPaintStylesCode(message, paintStyles);
+        generatedCode += formatTextStyleCode(message, textStyles);
+        generatedCode += formatEffectStylesCode(message, effectStyles);
+      }
 
-      const combinedJson = {
-        variables: {
-          ...paintStylesJson.variables,
-        },
-        textStyles: {
-          ...textStylesJson.textStyles,
-          ...effectStylesJson.textStyles
-        },
-        effectStyles: {
-          ...effectStylesJson.effects
-        }
-      };
-
-      generatedCode = JSON.stringify(combinedJson, null, 2);
-    } else {
-      generatedCode += formatPaintStylesCode(pluginOptions, paintStyles);
-      generatedCode += formatTextStyleCode(pluginOptions, textStyles);
-      generatedCode += formatEffectStylesCode(pluginOptions, effectStyles);
+      const count = paintStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
+        + effectStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
+        + textStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
+        + variableCount;
+      figma.ui.postMessage({ code: generatedCode, count: count, command: command });
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      figma.ui.postMessage({ command: COMMAND_TYPE.ERROR, error: errorMessage });
     }
-
-    // Count the styles that were generated
-    count = Object.keys(paintStyles).length + Object.keys(effectStyles).length + Object.keys(textStyles).length;
-    figma.ui.postMessage({ code: generatedCode, count: count, command: command });
-    currentGeneratedCode = generatedCode;
   });
-}
-
-// This plugin counts the number of layers, ignoring instance sublayers,
-// in the document
-async function getLocalStyles() {
-  paintStyles = await generatePaintsStyles(pluginOptions);
-  effectStyles = await generateEffectStyles(pluginOptions);
-  textStyles = await generateTextStyles(pluginOptions);
-  // gridStyles = generateGridStyles(pluginOptions);
 }

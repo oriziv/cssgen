@@ -18,7 +18,8 @@ export enum COMMAND_TYPE {
   COPY = 'COPY',
   GENERATE_CODE = 'GENERATE_CODE',
   DOWNLOAD = 'DOWNLOAD',
-  CLEAN = 'CLEAN'
+  CLEAN = 'CLEAN',
+  ERROR = 'ERROR'
 }
 
 export enum COLOR_MODE {
