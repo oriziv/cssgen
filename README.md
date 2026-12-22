@@ -19,6 +19,13 @@ Extended collections include inherited variable values for their modes. Aliases
 to library variables retain their IDs but are not resolved or included in the
 export. Variables are not yet exported to CSS or preprocessor formats.
 
+Grid styles are included in JSON with their Figma layout-grid properties; an
+automatic track count is represented as `"AUTO"`. CSS and preprocessor output
+provides separate, approximate grid classes or mixins for visible row and
+column overlays. Square overlays, hidden grids, and automatic stretched tracks
+cannot be converted directly and are noted in output comments. Figma layout
+grids are visual guides, not CSS layouts, so review the generated rules.
+
 ## Contributing
 
 ### Setup

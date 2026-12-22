@@ -4,6 +4,7 @@ import { formatTextStyleCode, generateTextStyles } from './textStyles';
 import { formatEffectStylesCode, generateEffectStyles } from './effectStyles';
 import { formatPaintStylesCode, generatePaintsStyles } from './paintStyles';
 import { exportVariableCollections } from './variables';
+import { formatGridStylesCode, generateGridStyles, gridStylesToJson } from './gridStyles';
 
 // Display UI
 figma.showUI(__html__, {
@@ -33,10 +34,11 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
   // Let the UI clear the previous result before generating the next one.
   setTimeout(async () => {
     try {
-      const [paintStyles, effectStyles, textStyles] = await Promise.all([
+      const [paintStyles, effectStyles, textStyles, gridStyles] = await Promise.all([
         generatePaintsStyles(message),
         generateEffectStyles(message),
-        generateTextStyles(message)
+        generateTextStyles(message),
+        generateGridStyles()
       ]);
       let generatedCode = '';
       let variableCount = 0;
@@ -58,7 +60,8 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
           effectStyles: {
             ...effectStylesJson.effects
           },
-          figmaVariableCollections: variableCollections
+          figmaVariableCollections: variableCollections,
+          gridStyles: gridStylesToJson(gridStyles)
         };
 
         generatedCode = JSON.stringify(combinedJson, null, 2);
@@ -66,12 +69,14 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
         generatedCode += formatPaintStylesCode(message, paintStyles);
         generatedCode += formatTextStyleCode(message, textStyles);
         generatedCode += formatEffectStylesCode(message, effectStyles);
+        generatedCode += formatGridStylesCode(message, gridStyles);
       }
 
       const count = paintStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
         + effectStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
         + textStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
-        + variableCount;
+        + variableCount
+        + gridStyles.length;
       figma.ui.postMessage({ code: generatedCode, count: count, command: command });
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
