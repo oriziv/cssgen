@@ -7,6 +7,12 @@ export enum OUTPUT_FORMAT {
   JSON = 'JSON'
 }
 
+export enum EXPORT_SCOPE {
+  ALL = 'All local styles',
+  PAGE = 'Styles used on current page',
+  SELECTION = 'Styles used in selection'
+}
+
 export enum NAME_FORMAT {
   KEBAB_HYPHEN = 'kebab-case',
   CAMEL_HYPHEN = 'camelCase',
