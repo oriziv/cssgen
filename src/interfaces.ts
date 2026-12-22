@@ -23,5 +23,6 @@ export interface IMessageFormat extends Partial<MessageEvent> {
   warnings?: string[];
   scope?: EXPORT_SCOPE;
   embedImages?: boolean;
+  includeLayouts?: boolean;
   addComments: boolean;
 }

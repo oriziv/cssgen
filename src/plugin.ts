@@ -8,6 +8,7 @@ import { formatGridStylesCode, generateGridStyles, gridStylesToJson } from './gr
 import { collectScopedStyleIds } from './scope';
 import { formatDtcg } from './dtcg';
 import { collectStyleWarnings, collectVariableWarnings } from './diagnostics';
+import { collectSelectedLayouts, formatLayouts } from './layouts';
 
 // Display UI
 figma.showUI(__html__, {
@@ -39,10 +40,12 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
     try {
       if (message.format === OUTPUT_FORMAT.DTCG) {
         const result = formatDtcg(await exportVariableCollections(), figma.root.documentColorProfile);
+        if (message.includeLayouts) result.warnings.push('DTCG output does not include selected layouts.');
         figma.ui.postMessage({ ...result, command });
         return;
       }
       const styleIds = await collectScopedStyleIds(message.scope);
+      const layouts = message.includeLayouts ? await collectSelectedLayouts() : [];
       const [rawPaints, rawEffects, rawTexts, gridStyles] = await Promise.all([
         figma.getLocalPaintStylesAsync(),
         figma.getLocalEffectStylesAsync(),
@@ -81,7 +84,8 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
             ...effectStylesJson.effects
           },
           figmaVariableCollections: variableCollections,
-          gridStyles: gridStylesToJson(gridStyles)
+          gridStyles: gridStylesToJson(gridStyles),
+          ...(message.includeLayouts ? { autoLayouts: layouts } : {})
         };
 
         generatedCode = JSON.stringify(combinedJson, null, 2);
@@ -90,13 +94,17 @@ function generateCode(message: IMessageFormat, command = COMMAND_TYPE.GENERATE_C
         generatedCode += formatTextStyleCode(message, textStyles);
         generatedCode += formatEffectStylesCode(message, effectStyles);
         generatedCode += formatGridStylesCode(message, gridStyles);
+        const layoutOutput = formatLayouts(message, layouts);
+        generatedCode += layoutOutput.code;
+        warnings.push(...layoutOutput.warnings);
       }
 
       const count = paintStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
         + effectStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
         + textStyles.reduce((total, style) => total + Object.keys(style.styles).length, 0)
         + variableCount
-        + gridStyles.length;
+        + gridStyles.length
+        + layouts.length;
       figma.ui.postMessage({ code: generatedCode, count: count, command: command, warnings });
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);

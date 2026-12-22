@@ -5,6 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 const webpack = require('webpack');
+const sass = require('sass');
 
 test('exports variables and grids, and filters styles by page or selection', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cssgen-test-'));
@@ -200,4 +201,55 @@ test('exports variables and grids, and filters styles by page or selection', asy
   await callbacks.shift()();
   assert.equal(messages[23].command, 'ERROR');
   assert.match(messages[23].error, /could not be loaded/);
+
+  const gridLayout = {
+    id: '2:2', name: 'Grid', layoutMode: 'GRID', children: [],
+    gridRowSizes: [{ type: 'HUG' }], gridColumnSizes: [{ type: 'FIXED', value: 80 }, { type: 'FLEX', value: 1 }],
+    gridRowGap: 6, gridColumnGap: 12, gridAutoTracks: 'ROWS', gridItemsPositioning: 'MANUAL',
+  };
+  const flexLayout = {
+    id: '1:1', name: 'Card', layoutMode: 'HORIZONTAL', children: [gridLayout],
+    paddingTop: 1, paddingRight: 2, paddingBottom: 3, paddingLeft: 4,
+    itemSpacing: -8, counterAxisSpacing: 6, layoutWrap: 'WRAP',
+    primaryAxisAlignItems: 'SPACE_BETWEEN', counterAxisAlignItems: 'CENTER',
+    counterAxisAlignContent: 'SPACE_BETWEEN', primaryAxisSizingMode: 'FIXED',
+    counterAxisSizingMode: 'AUTO', itemReverseZIndex: true, strokesIncludedInLayout: true,
+  };
+  figma.currentPage.selection = [flexLayout, gridLayout];
+  figma.getLocalPaintStylesAsync = async () => [];
+  figma.getLocalTextStylesAsync = async () => [];
+  figma.getLocalGridStylesAsync = async () => [];
+  figma.variables.getLocalVariableCollectionsAsync = async () => [];
+  figma.ui.onmessage({ ...options, includeLayouts: true });
+  await callbacks.shift()();
+  const layoutCss = messages[25].code;
+  assert.equal(messages[25].count, 2);
+  assert.match(layoutCss, /\.layout-style-card-1-1/);
+  assert.match(layoutCss, /justify-content: space-between;/);
+  assert.match(layoutCss, /padding: 1px 2px 3px 4px;/);
+  assert.doesNotMatch(layoutCss, /column-gap: -8px/);
+  assert.match(layoutCss, /grid-template-columns: 80px 1fr;/);
+  assert.match(layoutCss, /grid-template-rows: fit-content\(100%\);/);
+  assert.match(messages[25].warnings.join('\n'), /negative spacing/);
+  assert.match(messages[25].warnings.join('\n'), /manual placement/);
+
+  figma.ui.onmessage({ ...options, format: 'JSON', includeLayouts: true });
+  await callbacks.shift()();
+  const layouts = JSON.parse(messages[27].code).autoLayouts;
+  assert.equal(layouts.length, 2);
+  assert.equal(layouts.find(layout => layout.name === 'Card').itemSpacing, -8);
+  assert.equal(layouts.find(layout => layout.name === 'Grid').gridColumnSizes[1].type, 'FLEX');
+
+  figma.currentPage.selection = [];
+  figma.ui.onmessage({ ...options, includeLayouts: true });
+  await callbacks.shift()();
+  assert.equal(messages[29].command, 'ERROR');
+  assert.match(messages[29].error, /Select at least one layer to export layouts/);
+
+  figma.currentPage.selection = [flexLayout];
+  for (const [format, syntax] of [['SCSS', 'scss'], ['SASS', 'indented']]) {
+    figma.ui.onmessage({ ...options, format, includeLayouts: true });
+    await callbacks.shift()();
+    assert.doesNotThrow(() => sass.compileString(messages.at(-1).code, { syntax }));
+  }
 });
