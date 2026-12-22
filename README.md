@@ -13,6 +13,12 @@ What is supported:
 | color variables |  •   |  •   |  •  |
 | text styles     |  •   |  •   |     |
 
+JSON output also includes local Figma variable collections, their modes, values,
+aliases (by variable ID), descriptions, scopes, and web/native code syntax.
+Extended collections include inherited variable values for their modes. Aliases
+to library variables retain their IDs but are not resolved or included in the
+export. Variables are not yet exported to CSS or preprocessor formats.
+
 ## Contributing
 
 ### Setup

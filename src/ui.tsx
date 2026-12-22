@@ -205,6 +205,14 @@ class UI extends React.Component<OwnProps, State> {
 
     if (data.pluginMessage.command === COMMAND_TYPE.CLEAN && this.codeRef && this.codeRef.current) {
       this.codeRef.current.innerHTML = '';
+      if (this.textareaRef && this.textareaRef.current) {
+        this.textareaRef.current.value = '';
+      }
+      return;
+    }
+
+    if (data.pluginMessage.command === COMMAND_TYPE.ERROR && this.codeRef && this.codeRef.current) {
+      this.codeRef.current.textContent = `Export failed: ${data.pluginMessage.error}`;
       return;
     }
 
