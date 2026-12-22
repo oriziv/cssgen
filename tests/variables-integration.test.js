@@ -150,4 +150,31 @@ test('exports variables and grids, and filters styles by page or selection', asy
   await callbacks.shift()();
   assert.equal(messages[15].command, 'ERROR');
   assert.match(messages[15].error, /collides after formatting/);
+
+  figma.getLocalPaintStylesAsync = async () => [
+    { id: 'gradient', name: 'Brand/Blue', paints: [
+      { type: 'SOLID', color: { r: 0, g: 0, b: 0 } },
+      { type: 'GRADIENT_LINEAR', opacity: 0.5, gradientStops: [
+        { position: 0, color: { r: 0.2, g: 0.1, b: 0, a: 0.25 } },
+        { position: 1, color: { r: 0, g: 0, b: 1, a: 1 } },
+      ] },
+    ] },
+    { id: 'duplicate', name: 'Brand Blue', paints: [{ type: 'SOLID', color: { r: 1, g: 0, b: 0 } }] },
+    { id: 'image', name: 'Photo', paints: [{ type: 'IMAGE' }] },
+  ];
+  figma.getLocalEffectStylesAsync = async () => [{ id: 'effect', name: 'Noise', effects: [{ type: 'NOISE', visible: true }] }];
+  figma.ui.onmessage({ ...options, colorMode: 'RGBA' });
+  await callbacks.shift()();
+  assert.match(messages[17].code, /rgba\(51,26,0,0\.125\)/);
+  const warnings = messages[17].warnings.join('\n');
+  assert.match(warnings, /multiple visible paints/);
+  assert.match(warnings, /Gradient .* approximate/);
+  assert.match(warnings, /produce the same color name/);
+  assert.match(warnings, /unsupported IMAGE/);
+  assert.match(warnings, /unsupported NOISE/);
+
+  figma.ui.onmessage({ ...options, format: 'JSON', colorMode: 'HEX' });
+  await callbacks.shift()();
+  assert.match(messages[19].warnings.join('\n'), /loses transparency/);
+  assert.match(messages[19].warnings.join('\n'), /unavailable variable IDs: remote/);
 });

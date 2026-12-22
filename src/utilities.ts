@@ -207,7 +207,7 @@ export namespace Utilities {
     }
     
     paint.gradientStops.forEach((stop, i) => {
-      res+= getColorValue(stop.color, stop.color.r, colorMode);
+      res+= getColorValue(stop.color, stop.color.a * (opacity === undefined ? 1 : opacity), colorMode);
       res+= ` ${Number((stop.position*100).toFixed(2))}%`;
       if(i < paint.gradientStops.length-1){
         res+=',';
