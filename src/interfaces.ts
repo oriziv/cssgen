@@ -1,4 +1,4 @@
-import { OUTPUT_FORMAT, COMMAND_TYPE, NAME_FORMAT, COLOR_MODE, ROOT_FONT_SIZE } from './constants';
+import { OUTPUT_FORMAT, COMMAND_TYPE, NAME_FORMAT, COLOR_MODE, ROOT_FONT_SIZE, EXPORT_SCOPE } from './constants';
 
 export interface IOutputStyle {
   styles: IStyleOutput;
@@ -20,5 +20,6 @@ export interface IMessageFormat extends Partial<MessageEvent> {
   count?: number; // number of styles (colors, text styles, etc) found by the plugin
   code?: any;
   error?: string;
+  scope?: EXPORT_SCOPE;
   addComments: boolean;
 }

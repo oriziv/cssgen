@@ -6,7 +6,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 const webpack = require('webpack');
 
-test('JSON generation exports variables and grid styles; CSS grids are explicit approximations', async t => {
+test('exports variables and grids, and filters styles by page or selection', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cssgen-test-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const config = require('../webpack.config')({}, { mode: 'production' });
@@ -77,4 +77,41 @@ test('JSON generation exports variables and grid styles; CSS grids are explicit 
   assert.match(css, /grid-template-rows: repeat\(auto-fill, 48px\);/);
   assert.match(css, /square overlay has no direct CSS grid equivalent/);
   assert.match(css, /automatic stretched tracks require a minimum size/);
+
+  const text = {
+    fillStyleId: Symbol('mixed'), textStyleId: Symbol('mixed'),
+    getStyledTextSegments: () => [{ fillStyleId: 'color-used', textStyleId: 'text-used' }],
+  };
+  const frame = { gridStyleId: 'grid1', children: [text] };
+  figma.currentPage = { loadAsync: async () => {}, children: [frame], selection: [text] };
+  figma.getLocalPaintStylesAsync = async () => [
+    { id: 'color-used', name: 'Used', paints: [{ visible: true, type: 'SOLID', color: { r: 1, g: 0, b: 0 } }] },
+    { id: 'color-unused', name: 'Unused', paints: [{ visible: true, type: 'SOLID', color: { r: 0, g: 0, b: 1 } }] },
+  ];
+  figma.getLocalTextStylesAsync = async () => [
+    { id: 'text-used', name: 'Body', fontSize: 16 },
+    { id: 'text-unused', name: 'Unused', fontSize: 24 },
+  ];
+  const options = { command: 'GENERATE_CODE', format: 'CSS', nameFormat: 'kebab-case', usePrefix: true };
+  figma.ui.onmessage({ ...options, scope: 'Styles used on current page' });
+  await callbacks.shift()();
+  const pageCss = messages[7].code;
+  assert.match(pageCss, /color-used/);
+  assert.doesNotMatch(pageCss, /color-unused/);
+  assert.match(pageCss, /text-style-body/);
+  assert.doesNotMatch(pageCss, /text-style-unused/);
+  assert.match(pageCss, /grid-style-desktop-1/);
+
+  figma.ui.onmessage({ ...options, scope: 'Styles used in selection' });
+  await callbacks.shift()();
+  const selectionCss = messages[9].code;
+  assert.match(selectionCss, /color-used/);
+  assert.match(selectionCss, /text-style-body/);
+  assert.doesNotMatch(selectionCss, /grid-style-desktop-1/);
+
+  figma.currentPage.selection = [];
+  figma.ui.onmessage({ ...options, scope: 'Styles used in selection' });
+  await callbacks.shift()();
+  assert.equal(messages[11].command, 'ERROR');
+  assert.match(messages[11].error, /Select at least one layer/);
 });

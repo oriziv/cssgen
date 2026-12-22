@@ -3,10 +3,11 @@ import { IMessageFormat, IOutputStyle } from "./interfaces";
 import { Utilities } from "./utilities";
 
 
-export async function generatePaintsStyles(pluginOptions: IMessageFormat): Promise<IOutputStyle[]> {
+export async function generatePaintsStyles(pluginOptions: IMessageFormat, styleIds?: ReadonlySet<string>): Promise<IOutputStyle[]> {
     let output: IOutputStyle[] = [{ styles: {} }];
     const paintStyles = await figma.getLocalPaintStylesAsync();
     paintStyles.forEach((style: PaintStyle) => {
+        if (styleIds && !styleIds.has(style.id)) return;
         let styleOutput: IOutputStyle = { styles: {} };
         // Prepare style - currently supports only solid color
         if (!style.paints || !style.paints.length) {

@@ -2,10 +2,11 @@ import { IMessageFormat, IOutputStyle } from './interfaces';
 import { OUTPUT_FORMAT } from './constants';
 import { formatNumericValue, Utilities } from './utilities';
 
-export async function generateEffectStyles(pluginOptions: IMessageFormat): Promise<IOutputStyle[]> {
+export async function generateEffectStyles(pluginOptions: IMessageFormat, styleIds?: ReadonlySet<string>): Promise<IOutputStyle[]> {
   let output: IOutputStyle[] = [{ styles: {} }];
   const localEffectStyles = await figma.getLocalEffectStylesAsync();
   localEffectStyles.forEach((style: EffectStyle) => {
+    if (styleIds && !styleIds.has(style.id)) return;
     let styleOutput: IOutputStyle = { styles: {} };
     let textValues = {};
     if (!style.effects || !style.effects.length) {

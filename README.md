@@ -26,6 +26,11 @@ column overlays. Square overlays, hidden grids, and automatic stretched tracks
 cannot be converted directly and are noted in output comments. Figma layout
 grids are visual guides, not CSS layouts, so review the generated rules.
 
+The **Style scope** option can restrict local styles to those used by the
+current page or selected layers and their descendants, including mixed text
+styles. Library styles are not exported. JSON variable collections remain
+file-wide regardless of the selected style scope.
+
 ## Contributing
 
 ### Setup

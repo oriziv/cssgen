@@ -10,7 +10,7 @@ import 'prismjs/components/prism-sass.js';
 import 'prismjs/components/prism-json.js';
 
 import { IMessageFormat } from './interfaces';
-import { COLOR_MODE, COMMAND_TYPE, NAME_FORMAT, OUTPUT_FORMAT, ROOT_FONT_SIZE } from './constants';
+import { COLOR_MODE, COMMAND_TYPE, EXPORT_SCOPE, NAME_FORMAT, OUTPUT_FORMAT, ROOT_FONT_SIZE } from './constants';
 
 
 
@@ -30,6 +30,7 @@ type State = {
   useRem: boolean;
   usePrefix: boolean;
   addComments: boolean;
+  scope: EXPORT_SCOPE;
 };
 
 class UI extends React.Component<OwnProps, State> {
@@ -45,7 +46,8 @@ class UI extends React.Component<OwnProps, State> {
       rootFontSize: ROOT_FONT_SIZE.PX16,
       useRem: false,
       usePrefix: true,
-      addComments: false
+      addComments: false,
+      scope: EXPORT_SCOPE.ALL
     };
     this.textareaRef = React.createRef();
     this.codeRef = React.createRef();
@@ -66,6 +68,19 @@ class UI extends React.Component<OwnProps, State> {
       <div className={styles.__}>
         <div className={styles.options}>
           <div className={styles.sectionTitle}>Plugin Options</div>
+          <div className={styles.inputWrapper}>
+            <label className={styles.label} htmlFor="scope">Style scope</label>
+            <select
+              id="scope"
+              className={styles.select}
+              value={this.state.scope}
+              onChange={event => this.setState({ scope: event.target.value as EXPORT_SCOPE })}
+            >
+              {Object.values(EXPORT_SCOPE).map(scope => (
+                <option key={scope} value={scope}>{scope}</option>
+              ))}
+            </select>
+          </div>
           <div className={styles.inputWrapper}>
             <div className={styles.label}>Output</div>
 
@@ -217,7 +232,7 @@ class UI extends React.Component<OwnProps, State> {
     }
 
     if ((!code || data.pluginMessage.count === 0) && this.codeRef && this.codeRef.current) {
-      this.codeRef.current.innerHTML = '<div style="text-align:center">No local styles were found.<br>Learn <a href="https://cutt.ly/css-gen-styles" target="_blank">here</a> how to add your first styles<div>';
+      this.codeRef.current.innerHTML = '<div style="text-align:center">No matching local styles or variables were found.<br>Learn <a href="https://cutt.ly/css-gen-styles" target="_blank">here</a> how to add your first styles<div>';
       return;
     }
 
@@ -256,7 +271,8 @@ class UI extends React.Component<OwnProps, State> {
       useRem: this.state.useRem,
       rootFontSize: this.state.rootFontSize,
       usePrefix: this.state.usePrefix,
-      addComments: this.state.addComments
+      addComments: this.state.addComments,
+      scope: this.state.scope
     });
   };
 
@@ -269,7 +285,8 @@ class UI extends React.Component<OwnProps, State> {
       usePrefix: this.state.usePrefix,
       useRem: this.state.useRem, 
       rootFontSize: this.state.rootFontSize,
-      addComments: this.state.addComments
+      addComments: this.state.addComments,
+      scope: this.state.scope
      });
     if (!this.codeRef) {
       return;
@@ -287,7 +304,8 @@ class UI extends React.Component<OwnProps, State> {
       usePrefix: this.state.usePrefix,
       useRem: this.state.useRem,
       rootFontSize: this.state.rootFontSize,
-      addComments: this.state.addComments
+      addComments: this.state.addComments,
+      scope: this.state.scope
     });
 
     if (!(this.textareaRef && this.textareaRef.current)) {

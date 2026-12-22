@@ -1,8 +1,9 @@
 import { IMessageFormat } from './interfaces';
 import { formatNumericValue, Utilities } from './utilities';
 
-export async function generateGridStyles(): Promise<GridStyle[]> {
-  return figma.getLocalGridStylesAsync();
+export async function generateGridStyles(styleIds?: ReadonlySet<string>): Promise<GridStyle[]> {
+  const styles = await figma.getLocalGridStylesAsync();
+  return styleIds ? styles.filter(style => styleIds.has(style.id)) : styles;
 }
 
 export function gridStylesToJson(styles: GridStyle[]) {
