@@ -33,6 +33,7 @@ type State = {
   scope: EXPORT_SCOPE;
   warnings: string[];
   embedImages: boolean;
+  includeLayouts: boolean;
 };
 
 class UI extends React.Component<OwnProps, State> {
@@ -51,7 +52,8 @@ class UI extends React.Component<OwnProps, State> {
       addComments: false,
       scope: EXPORT_SCOPE.ALL,
       warnings: [],
-      embedImages: false
+      embedImages: false,
+      includeLayouts: false
     };
     this.textareaRef = React.createRef();
     this.codeRef = React.createRef();
@@ -179,6 +181,12 @@ class UI extends React.Component<OwnProps, State> {
               checked={this.state.embedImages}
               onChange={event => this.setState({ embedImages: event.target.checked })} />
           </div>
+          <div className={styles.inputWrapper}>
+            <label className={styles.label} htmlFor="includeLayouts" title="Export selected auto-layout frames and descendants as approximate CSS or JSON">Export selected layouts</label>
+            <input type="checkbox" className={styles.autoWidth} id="includeLayouts"
+              checked={this.state.includeLayouts}
+              onChange={event => this.setState({ includeLayouts: event.target.checked })} />
+          </div>
         </div>
 
         <div className={styles.output}>
@@ -291,7 +299,8 @@ class UI extends React.Component<OwnProps, State> {
       usePrefix: this.state.usePrefix,
       addComments: this.state.addComments,
       scope: this.state.scope,
-      embedImages: this.state.embedImages
+      embedImages: this.state.embedImages,
+      includeLayouts: this.state.includeLayouts
     });
   };
 
@@ -306,7 +315,8 @@ class UI extends React.Component<OwnProps, State> {
       rootFontSize: this.state.rootFontSize,
       addComments: this.state.addComments,
       scope: this.state.scope,
-      embedImages: this.state.embedImages
+      embedImages: this.state.embedImages,
+      includeLayouts: this.state.includeLayouts
      });
     if (!this.codeRef) {
       return;
@@ -326,7 +336,8 @@ class UI extends React.Component<OwnProps, State> {
       rootFontSize: this.state.rootFontSize,
       addComments: this.state.addComments,
       scope: this.state.scope,
-      embedImages: this.state.embedImages
+      embedImages: this.state.embedImages,
+      includeLayouts: this.state.includeLayouts
     });
 
     if (!(this.textareaRef && this.textareaRef.current)) {

@@ -52,6 +52,13 @@ crop, scaling, filters, opacity, and blending are not reproduced; the plugin
 warns about this limitation. Missing or unsupported assets stop the export
 with an error.
 
+Enable **Export selected layouts** to include auto-layout frames in the
+selection and their descendants, independent of style scope. JSON contains
+selected container properties; CSS and preprocessor formats produce
+approximate flex/grid container rules. Child sizing, positioning, stacking,
+and other node properties are not fully represented, and unsupported cases
+are reported. A selection is required. DTCG output excludes layouts.
+
 ## Contributing
 
 ### Setup
