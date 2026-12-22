@@ -6,17 +6,17 @@ import { Utilities } from "./utilities";
 export async function generatePaintsStyles(pluginOptions: IMessageFormat, styleIds?: ReadonlySet<string>, source?: PaintStyle[]): Promise<IOutputStyle[]> {
     let output: IOutputStyle[] = [{ styles: {} }];
     const paintStyles = source || await figma.getLocalPaintStylesAsync();
-    paintStyles.forEach((style: PaintStyle) => {
-        if (styleIds && !styleIds.has(style.id)) return;
+    const images = new Map<string, string>();
+    for (const style of paintStyles) {
+        if (styleIds && !styleIds.has(style.id)) continue;
         let styleOutput: IOutputStyle = { styles: {} };
-        // Prepare style - currently supports only solid color
         if (!style.paints || !style.paints.length) {
-            return;
+            continue;
         }
 
         const visiblePaints = style.paints.filter(p => p.visible !== false).reverse();
         if (!visiblePaints.length) {
-            return;
+            continue;
         }
 
         const type = visiblePaints[0].type;
@@ -33,12 +33,37 @@ export async function generatePaintsStyles(pluginOptions: IMessageFormat, styleI
             const val = Utilities.getGradientValue(paint, paint.opacity, pluginOptions.colorMode);
             styleOutput.styles[style.name] = val;
         }
+        if (type === 'IMAGE' && pluginOptions.embedImages) {
+            const paint = visiblePaints[0] as ImagePaint;
+            if (!paint.imageHash) {
+                throw new Error(`Image paint in style "${style.name}" has no image asset.`);
+            }
+            let value = images.get(paint.imageHash);
+            if (!value) {
+                const image = figma.getImageByHash(paint.imageHash);
+                if (!image) throw new Error(`Image asset for style "${style.name}" could not be loaded.`);
+                const bytes = await image.getBytesAsync();
+                const mime = imageMimeType(bytes);
+                if (!mime) throw new Error(`Image asset for style "${style.name}" has an unsupported format.`);
+                value = `url("data:${mime};base64,${figma.base64Encode(bytes)}")`;
+                images.set(paint.imageHash, value);
+            }
+            styleOutput.styles[style.name] = value;
+        }
         if (style.description) {
             styleOutput.description = style.description;
         }
         output.push(styleOutput);
-    });
+    }
     return output;
+}
+
+function imageMimeType(bytes: Uint8Array): string | undefined {
+    const starts = (signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
+    if (starts([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
+    if (starts([0xff, 0xd8, 0xff])) return 'image/jpeg';
+    if (starts([0x47, 0x49, 0x46, 0x38, 0x37, 0x61]) || starts([0x47, 0x49, 0x46, 0x38, 0x39, 0x61])) return 'image/gif';
+    if (starts([0x52, 0x49, 0x46, 0x46]) && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
 }
 
 

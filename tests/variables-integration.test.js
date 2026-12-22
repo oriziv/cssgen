@@ -170,11 +170,34 @@ test('exports variables and grids, and filters styles by page or selection', asy
   assert.match(warnings, /multiple visible paints/);
   assert.match(warnings, /Gradient .* approximate/);
   assert.match(warnings, /produce the same color name/);
-  assert.match(warnings, /unsupported IMAGE/);
+  assert.match(warnings, /IMAGE paint and is omitted/);
   assert.match(warnings, /unsupported NOISE/);
 
   figma.ui.onmessage({ ...options, format: 'JSON', colorMode: 'HEX' });
   await callbacks.shift()();
   assert.match(messages[19].warnings.join('\n'), /loses transparency/);
   assert.match(messages[19].warnings.join('\n'), /unavailable variable IDs: remote/);
+
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==', 'base64');
+  let reads = 0;
+  figma.getLocalPaintStylesAsync = async () => [
+    { id: 'image1', name: 'Photo', paints: [{ type: 'IMAGE', imageHash: 'asset' }] },
+    { id: 'image2', name: 'Photo 2', paints: [{ type: 'IMAGE', imageHash: 'asset' }] },
+  ];
+  figma.getImageByHash = hash => hash === 'asset' ? {
+    getBytesAsync: async () => { reads++; return png; },
+  } : null;
+  figma.base64Encode = bytes => Buffer.from(bytes).toString('base64');
+  figma.getLocalEffectStylesAsync = async () => [];
+  figma.ui.onmessage({ ...options, embedImages: true });
+  await callbacks.shift()();
+  assert.match(messages[21].code, new RegExp(`url\\("data:image/png;base64,${png.toString('base64').replace(/[+]/g, '\\+')}\"\\)`));
+  assert.equal(reads, 1);
+  assert.match(messages[21].warnings.join('\n'), /crop, scale, filters, opacity, and blending are not reproduced/);
+
+  figma.getImageByHash = () => null;
+  figma.ui.onmessage({ ...options, embedImages: true });
+  await callbacks.shift()();
+  assert.equal(messages[23].command, 'ERROR');
+  assert.match(messages[23].error, /could not be loaded/);
 });
